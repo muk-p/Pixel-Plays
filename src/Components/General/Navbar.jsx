@@ -10,7 +10,7 @@ import { API_BASE_URL, fetchWithTimeout } from '../../config/api';
 
 const Logo = '/Logo1.png';
 
-const Navbar = ({ search, setSearch, isGaming, setAuthMode }) => {
+const Navbar = ({ search, setSearch, isPCParts, setAuthMode }) => {
   const pathname = usePathname(); 
   const router = useRouter(); 
   const { user, logout } = useAuth();
@@ -138,7 +138,7 @@ const Navbar = ({ search, setSearch, isGaming, setAuthMode }) => {
               type="text"
               value={search || ''}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder={isManagerPage ? 'Search...' : `Search ${isGaming ? 'codes...' : 'consoles...'}`}
+              placeholder={isManagerPage ? 'Search...' : `Search ${isPCParts ? 'PC parts...' : 'consoles...'}`}
               className="w-full bg-(--surface-alt) border border-(--border) dark:border-(--border-dark) rounded-xl md:rounded-2xl py-1.5 md:py-2.5 pl-9 md:pl-11 pr-3 text-xs md:text-sm text-foreground placeholder:text-(--muted) focus:ring-2 focus:ring-indigo-500 outline-none"
             />
             <svg className="w-4 h-4 md:w-5 md:h-5 absolute left-3 top-2.5 md:left-3.5 md:top-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -213,7 +213,7 @@ const Navbar = ({ search, setSearch, isGaming, setAuthMode }) => {
               type="text"
               value={search || ''}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder={isManagerPage ? 'Search...' : `Search ${isGaming ? 'codes...' : 'consoles...'}`}
+              placeholder={isManagerPage ? 'Search...' : `Search ${isPCParts ? 'PC parts...' : 'consoles...'}`}
               className="w-full rounded-2xl border border-(--border) bg-(--surface-alt) py-2.5 pl-10 pr-10 text-sm text-foreground outline-none focus:ring-2 focus:ring-indigo-500"
             />
             <svg className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -10,12 +10,12 @@ export default function ShopLayout({ children }) {
   const pathname = usePathname();
   const isCheckoutPage = pathname === "/checkout";
 
-  const [isGaming, setIsGaming] = useState(false);
+  const [isPCParts, setIsPCParts] = useState(false);
   const [search, setSearch] = useState("");
   const [authMode, setAuthMode] = useState(null); // Managed globally here
 
   // Packed with explicit object variable references
-  const sharedState = { isGaming, setIsGaming, search, setSearch, authMode, setAuthMode };
+  const sharedState = { isPCParts, setIsPCParts, search, setSearch, authMode, setAuthMode };
 
   return (
     <div className="min-h-screen bg-[#F8F9FB] flex flex-col">

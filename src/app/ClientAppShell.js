@@ -15,11 +15,11 @@ export default function ClientAppShell({ children }) {
   const pathname = usePathname();
   const isCheckoutPage = pathname === '/checkout';
 
-  const [isGaming, setIsGaming] = useState(false);
+  const [isPCParts, setIsPCParts] = useState(false);
   const [search, setSearch] = useState('');
   const [authMode, setAuthMode] = useState(null);
 
-  const sharedState = { isGaming, setIsGaming, search, setSearch, authMode, setAuthMode };
+  const sharedState = { isPCParts, setIsPCParts, search, setSearch, authMode, setAuthMode };
 
   return (
     <AuthProvider>
@@ -28,7 +28,7 @@ export default function ClientAppShell({ children }) {
           <Navbar
             search={search}
             setSearch={setSearch}
-            isGaming={isGaming}
+            isPCParts={isPCParts}
             setAuthMode={setAuthMode}
           />
 

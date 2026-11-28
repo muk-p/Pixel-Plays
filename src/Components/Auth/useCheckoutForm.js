@@ -237,6 +237,7 @@ export const useCheckoutForm = () => {
         const orderPayload = {
           items: items.map((item) => ({
             productId: Number(item.id),
+            pcPartId: item.pcPartId ? Number(item.pcPartId) : undefined,
             variantId: item.phoneVariantId ? Number(item.phoneVariantId) : undefined,
             quantity: Number(item.quantity),
           })),

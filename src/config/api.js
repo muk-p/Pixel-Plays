@@ -50,6 +50,16 @@ const API_ENDPOINTS = {
     GET_INVENTORY: (identifier) => `${API_BASE_URL}/api/gaming-codes/${identifier}/inventory`,
   },
 
+  // PC Parts
+  PC_PARTS: {
+    LIST: `${API_BASE_URL}/api/pc-parts`,
+    ADMIN_LIST: `${API_BASE_URL}/api/pc-parts/admin`,
+    GET_PART: (id) => `${API_BASE_URL}/api/pc-parts/${id}`,
+    CREATE: `${API_BASE_URL}/api/pc-parts`,
+    UPDATE: (id) => `${API_BASE_URL}/api/pc-parts/${id}`,
+    DELETE: (id) => `${API_BASE_URL}/api/pc-parts/${id}`,
+  },
+
   // File uploads
   UPLOADS: `${API_BASE_URL}/uploads`,
 };

@@ -57,6 +57,7 @@ export default function ManagerLayout({ children }) {
     { name: 'Sales Overview', path: '/manager/sales'},
     { name: 'Order Tracking', path: '/manager/orders' },
     { name: 'Hardware', path: '/manager/products'},
+    { name: 'PC Parts', path: '/manager/pc-parts' },
     { name: 'Digital Codes', path: '/manager/codes' },
   ];
 
