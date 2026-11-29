@@ -1,3 +1,5 @@
+import { MAX_TAGS, TAG_PATTERN, parseTags } from '../../PCParts/compat';
+
 // Form-state helpers for the socket editor. Numbers are kept as text while typing
 // (so "-" and "0." work in inputs) and converted when previewing or saving.
 
@@ -30,12 +32,18 @@ export const toEditorSockets = (sockets) => (
     type: socket.type || '',
     position: textVector(socket.position),
     rotation: textVector(socket.rotation),
+    requires: (Array.isArray(socket.requires) ? socket.requires : []).join(', '),
   }))
 );
 
 export const toEditorAnchor = (anchor) => (
   anchor?.type
-    ? { type: anchor.type, position: textVector(anchor.position), rotation: textVector(anchor.rotation) }
+    ? {
+      type: anchor.type,
+      position: textVector(anchor.position),
+      rotation: textVector(anchor.rotation),
+      tags: (Array.isArray(anchor.tags) ? anchor.tags : []).join(', '),
+    }
     : null
 );
 
@@ -44,24 +52,37 @@ export const newSocket = (name = '', type = '') => ({
   type,
   position: ['0', '0', '0'],
   rotation: ['0', '0', '0'],
+  requires: '',
 });
 
-export const serializeSockets = (sockets) => sockets.map((socket) => ({
-  name: socket.name.trim(),
-  type: socket.type.trim().toLowerCase(),
-  position: toNumberVector(socket.position),
-  rotation: toNumberVector(socket.rotation),
-}));
+export const serializeSockets = (sockets) => sockets.map((socket) => {
+  const requires = parseTags(socket.requires);
+  return {
+    name: socket.name.trim(),
+    type: socket.type.trim().toLowerCase(),
+    position: toNumberVector(socket.position),
+    rotation: toNumberVector(socket.rotation),
+    ...(requires.length ? { requires } : {}),
+  };
+});
 
-export const serializeAnchor = (anchor) => (
-  anchor
-    ? {
-      type: anchor.type.trim().toLowerCase(),
-      position: toNumberVector(anchor.position),
-      rotation: toNumberVector(anchor.rotation),
-    }
-    : null
-);
+export const serializeAnchor = (anchor) => {
+  if (!anchor) return null;
+  const tags = parseTags(anchor.tags);
+  return {
+    type: anchor.type.trim().toLowerCase(),
+    position: toNumberVector(anchor.position),
+    rotation: toNumberVector(anchor.rotation),
+    ...(tags.length ? { tags } : {}),
+  };
+};
+
+const tagError = (label, text) => {
+  const tags = parseTags(text);
+  if (tags.length > MAX_TAGS) return `${label} can have at most ${MAX_TAGS} tags.`;
+  const bad = tags.find((tag) => !TAG_PATTERN.test(tag));
+  return bad ? `${label}: "${bad}" is not a valid tag. Use letters, numbers, dashes or underscores (up to 30 characters).` : '';
+};
 
 // Returns an error message, or '' when the socket settings are fine to save.
 export const validateSocketForm = ({ sockets, anchor, model_scale: modelScale }) => {
@@ -76,6 +97,8 @@ export const validateSocketForm = ({ sockets, anchor, model_scale: modelScale })
     if (![...anchor.position, ...anchor.rotation].every(isNumberText)) {
       return 'The plug-in point needs a number in every position and rotation field.';
     }
+    const anchorTagError = tagError('Part tags', anchor.tags);
+    if (anchorTagError) return anchorTagError;
   }
 
   const seen = new Set();
@@ -92,6 +115,8 @@ export const validateSocketForm = ({ sockets, anchor, model_scale: modelScale })
     if (![...socket.position, ...socket.rotation].every(isNumberText)) {
       return `Socket "${name}" needs a number in every position and rotation field.`;
     }
+    const requiresError = tagError(`Socket "${name}" required tags`, socket.requires);
+    if (requiresError) return requiresError;
   }
   return '';
 };

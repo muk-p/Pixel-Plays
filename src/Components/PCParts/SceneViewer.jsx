@@ -102,6 +102,8 @@ export default function SceneViewer({
   onSelect = null,
   showAnchors = false,
   showLabels = false,
+  placeMode = false,
+  onPlace = null,
   defaultAutoRotate = true,
   defaultShowSockets = false,
   className = '',
@@ -124,6 +126,8 @@ export default function SceneViewer({
             showSockets={showSockets}
             showAnchors={showAnchors}
             showLabels={showLabels}
+            placeMode={placeMode}
+            onPlace={onPlace}
             autoRotate={autoRotate}
             selectedKey={selectedKey}
             onSelect={onSelect}

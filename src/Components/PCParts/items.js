@@ -1,3 +1,5 @@
+import { socketAccepts, whyNotAccepted } from './compat';
+
 // Pure helpers for setup items. No three.js in this file, so it is safe to import
 // from pages and forms without pulling the 3D library into the main bundle.
 //
@@ -67,10 +69,8 @@ export const freeSockets = (items, item) => {
   return getSockets(item.part).filter((socket) => !taken.has(socket.name));
 };
 
-// Parts whose anchor fits a given socket type.
-export const partsThatFit = (parts, socketType) => (
-  parts.filter((part) => part.anchor?.type && part.anchor.type === socketType)
-);
+// Parts that fit a socket (matching type, and every tag the socket requires).
+export const partsThatFit = (parts, socket) => parts.filter((part) => socketAccepts(socket, part));
 
 // Problems the manager should see before saving: missing sockets, wrong socket types.
 export const findIssues = (items) => {
@@ -87,8 +87,8 @@ export const findIssues = (items) => {
     const socket = getSockets(parent.part).find((entry) => entry.name === item.socketName);
     if (!socket) {
       issues.push(`${parent.part.name} has no socket named "${item.socketName}" for ${item.part.name}.`);
-    } else if (item.part.anchor?.type !== socket.type) {
-      issues.push(`${item.part.name} does not fit the ${socket.type} socket on ${parent.part.name}.`);
+    } else if (!socketAccepts(socket, item.part)) {
+      issues.push(`${item.part.name} does not fit the ${socket.name} socket on ${parent.part.name}. ${whyNotAccepted(socket, item.part)}`.trim());
     }
   });
   return issues;

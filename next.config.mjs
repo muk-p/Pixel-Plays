@@ -13,6 +13,13 @@ const BACKEND_HOSTNAME = rawHostname.replace(/^https?:\/\//, '').split('/')[0];
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   outputFileTracingRoot: __dirname, 
+
+  experimental: {
+    // Since Next 16.1 `next dev` keeps a persistent Turbopack cache in .next. After files are replaced
+    // from outside the editor (unzipping, git pull) it can serve old compiled code, so keep it off.
+    // Slightly slower first start; edits and replaced files always show up.
+    turbopackFileSystemCacheForDev: false,
+  },
   
   images: {
     dangerouslyAllowSVG: true,
@@ -55,4 +62,4 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+export default nextConfig;

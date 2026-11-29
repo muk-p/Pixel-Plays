@@ -26,7 +26,7 @@ import {
   useGLTF,
 } from '@react-three/drei';
 import { getImageUrl } from '../../config/api';
-import { buildTree, partScale, socketNormal, socketQuaternion } from './assembly';
+import { buildTree, partScale, placementFromHit, socketNormal, socketQuaternion } from './assembly';
 import { vec3 } from './items';
 
 const SceneOptions = createContext({
@@ -36,7 +36,10 @@ const SceneOptions = createContext({
   showLabels: false,
   selectedKey: null,
   onSelect: null,
+  placeMode: false,
+  onPlace: null,
   onLoaded: () => {},
+  onAnimated: () => {},
 });
 
 // Shown while a model loads, and in place of a model that is missing or fails to load.
@@ -91,7 +94,8 @@ function ChildSlot({ child, parentExtent }) {
 }
 
 function Body({ node, object, loading = false }) {
-  const { showSockets, showAnchors, selectedKey, onSelect, onLoaded } = useContext(SceneOptions);
+  const { showSockets, showAnchors, selectedKey, onSelect, placeMode, onPlace, onLoaded } = useContext(SceneOptions);
+  const modelRef = useRef(null);
   const { part } = node;
   const modelScale = partScale(part);
   const displayScale = object ? modelScale : 1;
@@ -114,7 +118,26 @@ function Body({ node, object, loading = false }) {
   const markerRadius = Math.max(extent * 0.018, 0.002);
   const selected = selectedKey === node.item.key;
 
-  const handlers = onSelect
+  // In the manager's "place on model" mode a click on the part being edited reports where it landed:
+  // the point in the part's own units, turned so the socket's +Y axis points out of the surface.
+  const placing = Boolean(placeMode && onPlace && part.id === 'draft' && object);
+
+  const handlers = placing
+    ? {
+      onClick: (event) => {
+        event.stopPropagation();
+        const result = placementFromHit(event, modelRef.current);
+        if (result) onPlace(result);
+      },
+      onPointerOver: (event) => {
+        event.stopPropagation();
+        document.body.style.cursor = 'crosshair';
+      },
+      onPointerOut: () => {
+        document.body.style.cursor = '';
+      },
+    }
+    : onSelect
     ? {
       onClick: (event) => {
         event.stopPropagation();
@@ -132,7 +155,7 @@ function Body({ node, object, loading = false }) {
 
   return (
     <>
-      <group scale={displayScale} {...handlers}>
+      <group ref={modelRef} scale={displayScale} {...handlers}>
         {object ? <primitive object={object} /> : <PlaceholderBox loading={loading} />}
         {selected && <box3Helper args={[box, '#6366f1']} />}
       </group>
@@ -166,6 +189,7 @@ function Body({ node, object, loading = false }) {
 }
 
 function GltfBody({ node, url }) {
+  const { onAnimated } = useContext(SceneOptions);
   const gltf = useGLTF(url);
   // The same model can appear several times (four RAM sticks), so each use needs its own clone.
   const object = useMemo(() => gltf.scene.clone(true), [gltf.scene]);
@@ -186,6 +210,10 @@ function GltfBody({ node, url }) {
       mixer.uncacheRoot(object);
     };
   }, [gltf.animations, mixer, object]);
+
+  useEffect(() => {
+    if (gltf.animations.length > 0) onAnimated();
+  }, [gltf.animations, onAnimated]);
 
   useFrame((_, delta) => {
     mixer.update(delta);
@@ -326,10 +354,14 @@ export default function AssemblyScene({
   autoRotate = false,
   selectedKey = null,
   onSelect = null,
+  placeMode = false,
+  onPlace = null,
   onInteract,
   fitToken = 0,
 }) {
   const roots = useMemo(() => buildTree(items), [items]);
+  const [animated, setAnimated] = useState(false);
+  const handleAnimated = useCallback(() => setAnimated(true), []);
 
   // Only structural changes re-fit the camera, so typing a number in the editor
   // does not make the view jump. "Reset view" re-fits on demand.
@@ -341,15 +373,20 @@ export default function AssemblyScene({
   );
 
   const options = useMemo(
-    () => ({ explode, showSockets, showAnchors, showLabels, selectedKey, onSelect, onLoaded: () => {} }),
-    [explode, showSockets, showAnchors, showLabels, selectedKey, onSelect]
+    () => ({
+      explode, showSockets, showAnchors, showLabels, selectedKey, onSelect,
+      placeMode, onPlace, onLoaded: () => {}, onAnimated: handleAnimated,
+    }),
+    [explode, showSockets, showAnchors, showLabels, selectedKey, onSelect, placeMode, onPlace, handleAnimated]
   );
 
   return (
     <Canvas
       dpr={[1, 2]}
       camera={{ position: [1.2, 0.9, 1.6], fov: 40, near: 0.01, far: 1000 }}
-      frameloop="always"
+      // Render continuously only while something moves (an animated model or auto-rotate);
+      // otherwise draw on demand so an idle scene costs no GPU or battery.
+      frameloop={autoRotate || animated ? 'always' : 'demand'}
       onPointerMissed={onSelect ? () => onSelect(null) : undefined}
     >
       <SceneOptions.Provider value={options}>

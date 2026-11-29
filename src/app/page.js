@@ -37,11 +37,12 @@ export default function HomePage() {
         </div>
       )}
 
-      <section className="w-full py-4">
-        {!isPCParts && (
+      {/* Only the shop needs this wrapper: in PC parts mode the footer follows the products directly. */}
+      {!isPCParts && (
+        <section className="w-full py-4">
           <ShoppingSection searchQuery={search} />
-        )}
-      </section>
+        </section>
+      )}
       
       {/* DUPLICATE FOOTER REMOVED - Managed systematically via root layout */}
     </main>

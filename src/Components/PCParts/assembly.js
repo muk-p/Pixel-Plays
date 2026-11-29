@@ -113,3 +113,32 @@ export const buildTree = (items) => {
 
   return roots;
 };
+
+// Turns a click on a model into a socket (or plug-in point) placement for the manager.
+//   event       a react-three-fiber pointer event (point, face, object, ray)
+//   modelGroup  the group that holds the model, so its local space is the model's own units
+// Returns { position, rotation } in model units and degrees, or null. The rotation turns the
+// frame's +Y axis to the surface normal at the click, matching how sockets are used.
+export const placementFromHit = (event, modelGroup) => {
+  if (!event?.point || !modelGroup) return null;
+
+  const position = modelGroup.worldToLocal(event.point.clone());
+
+  const normal = event.face?.normal && event.object
+    ? event.face.normal.clone().transformDirection(event.object.matrixWorld)
+    : new THREE.Vector3(0, 1, 0);
+  // A face seen from behind (double-sided or inside-out models): point the normal toward the camera.
+  if (event.ray && normal.dot(event.ray.direction) > 0) normal.negate();
+
+  const toLocal = modelGroup.getWorldQuaternion(new THREE.Quaternion()).invert();
+  normal.applyQuaternion(toLocal).normalize();
+
+  const turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), normal);
+  const euler = new THREE.Euler().setFromQuaternion(turn, 'XYZ');
+
+  const round = (value) => Math.round(value * 10000) / 10000;
+  return {
+    position: [position.x, position.y, position.z].map(round),
+    rotation: [euler.x / DEG, euler.y / DEG, euler.z / DEG].map(round),
+  };
+};

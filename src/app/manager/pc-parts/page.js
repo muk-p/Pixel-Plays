@@ -16,7 +16,7 @@ export default function ManagerPcPartsPage() {
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Search PC parts..."
-          className="w-full rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm shadow-sm outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+          className="w-full rounded-2xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3 text-sm shadow-sm outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-900/50"
         />
       </div>
       <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
